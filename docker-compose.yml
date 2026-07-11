@@ -3,11 +3,11 @@ version: "3"
 services:
 
   django:
-    build: ./mysite
+    build: mysites
     container_name: django
 
     volumes:
-      - ./mysite:/app
+      - ./mysites:/app
 
     ports:
       - "8000:8000"
