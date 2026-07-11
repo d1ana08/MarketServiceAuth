@@ -1,50 +1,41 @@
-version: "3"
+version: '3'
 
 services:
 
-  django:
-    build: mysites
-    container_name: django
-
+  web:
+    build: .
+    command: >
+      bash -c "./manage.py collectstatic --noinput && ./manage.py makemigrations && ./manage.py migrate && gunicorn -b 0.0.0.0:8000 mysite.wsgi:application"
     volumes:
-      - ./mysites:/app
-
+      - .:/app
+      - static_volume:/app/static
+      - media_volume:/app/media
     ports:
       - "8000:8000"
-
-    env_file:
-      - .env
-
     depends_on:
       - db
 
-  nginx:
-    build: ./nginx
-    container_name: nginx
-
-    ports:
-      - "80:80"
-
-    depends_on:
-      - django
-
   db:
     image: postgres:17
-
-    container_name: postgres
-
     restart: always
-
     environment:
-      POSTGRES_DB: marketplace
+      POSTGRES_DB: postgres
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-
-    ports:
-      - "5432:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+    volumes:
+      - static_volume:/app/static
+      - media_volume:/app/media
+    depends_on:
+      - web
+
 volumes:
   postgres_data:
+  static_volume:
+  media_volume:
